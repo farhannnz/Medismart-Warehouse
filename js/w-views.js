@@ -271,7 +271,7 @@ PD.views.wpauth = { render: function (host, arg) {
 /* ================= EXPORT ITEM LIST ================= */
 PD.views.itemsexport = { render: function (host) {
   host.innerHTML = '<div class="msw whw">' + band('Item list for shops') + '<div style="padding:14px 16px"><p>Shops do not create medicines. Give them this file and they import it (Warehouse - Import Item List). New medicines also reach a shop automatically inside every dispatch.</p><div class="row" style="margin:14px 0"><button class="btn p lg" id="ex">Download item list file (' + D().items.length + ' medicines)</button></div></div></div>';
-  $('#ex', host).onclick = function () { download('medismart-items.json', svc.wItemsFile()); PD.toast('Item list saved to Downloads', 'ok'); };
+  $('#ex', host).onclick = function () { download('arogya-bharti-items.json', svc.wItemsFile()); PD.toast('Item list saved to Downloads', 'ok'); };
 } };
 
 /* ================= REPORTS ================= */

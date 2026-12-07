@@ -273,7 +273,7 @@ function niceAuth(e) {
 }
 function ls(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k) || 'null'); localStorage.setItem(k, JSON.stringify(v)); } catch (e) { return null; } }
 function offlineErr(e) { return !navigator.onLine || /offline|unavailable|network/i.test(String(e && (e.code || e.message))); }
-function box(inner) { document.body.className = ''; document.body.innerHTML = '<div class="login"><div class="card box"><div class="brand" style="padding:0;color:var(--ink)"><span class="lg">' + PD.icon('pill') + '</span><b>' + (APP === 'shop' ? 'Medismart' : 'Arogya Bharti') + '</b></div>' + inner + '</div></div>'; }
+function box(inner) { document.body.className = ''; document.body.innerHTML = '<div class="login"><div class="card box"><div class="brand" style="padding:0;color:var(--ink)"><span class="lg">' + PD.icon('pill') + '</span><b>' + (APP === 'shop' ? 'Arogya Bharti' : 'Arogya Bharti') + '</b></div>' + inner + '</div></div>'; }
 var q$ = function (s) { return document.querySelector(s); };
 
 function loginScreen(msg) {
@@ -345,7 +345,7 @@ function loadProfile(u) {
 function checkProfile(p) {
   if (!p) return blocked('No access', 'This login has no Arogya Bharti profile. Ask the warehouse admin to create your login.');
   if (p.active === false) return blocked('Login switched off', 'Your login has been switched off by the admin.');
-  if (p.app !== APP) return blocked('Wrong app', 'This is a ' + (p.app === 'shop' ? 'shop' : 'warehouse') + ' login. Open the ' + (p.app === 'shop' ? 'shop (Medismart)' : 'Arogya Bharti') + ' app to use it.');
+  if (p.app !== APP) return blocked('Wrong app', 'This is a ' + (p.app === 'shop' ? 'shop' : 'warehouse') + ' login. Open the ' + (p.app === 'shop' ? 'shop' : 'warehouse') + ' app to use it.');
   if (APP === 'shop') {
     if (!p.shop) return blocked('Shop not found', 'Your shop is not set up yet. Ask the warehouse admin.');
     if (p.shop.active === false) return blocked('Shop closed', 'This shop has been switched off by the warehouse admin.');
