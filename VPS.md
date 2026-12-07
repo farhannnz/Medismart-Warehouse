@@ -6,8 +6,10 @@ loads Firebase exactly as before (so the Vercel apps with the old data are untou
 
 | What | Where |
 |---|---|
-| Shop | https://shop.200-141-9-9.sslip.io |
-| Warehouse | https://warehouse.200-141-9-9.sslip.io |
+| Main address | https://200-141-9-9.sslip.io (home page with two buttons) |
+| Shop | https://200-141-9-9.sslip.io/shop/ |
+| Warehouse | https://200-141-9-9.sslip.io/warehouse/ |
+| Old subdomain links | shop.200-141-9-9.sslip.io, warehouse.200-141-9-9.sslip.io (still work) |
 | Server | Ubuntu 26.04, 200.141.9.9, `ssh -i ~/.ssh/argoya_vps root@200.141.9.9` |
 | App files | `/opt/medismart/web/shop`, `/opt/medismart/web/warehouse` (served by nginx) |
 | Server code | `/opt/medismart/server` (Node 22, service `medismart`, port 3000 on localhost only) |
@@ -44,12 +46,12 @@ systemctl start medismart
 ```
 Also copy the backups off the server (the server's own disk is the only place they live): run `server/pull-backups.ps1` on the laptop; it saves them to `Documents\ArogyaBharti-Backups`.
 
-## Use your own domain later
-1. Add A records `shop.yourdomain.com` and `warehouse.yourdomain.com` -> 200.141.9.9.
-2. On the server: edit `server_name` in `/etc/nginx/sites-available/medismart-shop` and `-warehouse`, then
-   `certbot --nginx -d shop.yourdomain.com -d warehouse.yourdomain.com`.
-3. Add the domain to `VPS_HOSTS` in `js/backend.js` (both apps) and redeploy the app files.
-Logins stay the same (they are stored in the database, not tied to the host name). Staff must sign in once more on the new address.
+## Use your own domain (domain.com/shop and domain.com/warehouse)
+1. In Hostinger DNS: A record `@` (and `www`) -> 200.141.9.9.
+2. On the server: in `/etc/nginx/sites-available/medismart-main` change `server_name` to `yourdomain.com www.yourdomain.com`, `nginx -t && systemctl reload nginx`, then
+   `certbot --nginx -d yourdomain.com -d www.yourdomain.com --redirect`.
+3. Add the domain to `VPS_HOSTS` in `js/backend.js` (both apps), redeploy the app files.
+Logins stay the same (stored in the database). Staff sign in once more on the new address. Shop and warehouse keep separate sign-ins on the same domain (storage keys are per path).
 
 ## Known limits (honest list)
 - Data is stored as JSON documents (as it was in Firestore), not as separate SQL tables for bills and strips. Fine for a few shops and years of bills; very large volumes need the table redesign discussed earlier.

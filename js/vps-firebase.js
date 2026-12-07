@@ -3,7 +3,7 @@
    Only the parts of the Firebase API that cloud.js uses are implemented. Same file in the shop and the warehouse app. */
 (function () {
 'use strict';
-var BASE = (window.MS_VPS_API || '') + '/api', AUTH_KEY = 'ms_vps_auth';
+var BASE = (window.MS_VPS_API || '') + '/api', AUTH_KEY = 'ms_vps_auth' + ((location.pathname.split('/')[1] || '').match(/^(shop|warehouse)$/) ? '_' + RegExp.$1 : '');
 function rid() { var a = new Uint8Array(15); crypto.getRandomValues(a); return btoa(String.fromCharCode.apply(null, a)).replace(/[+/=]/g, 'x').slice(0, 20); }
 function mkErr(code, msg) { var e = new Error(msg || code); e.code = code; return e; }
 
