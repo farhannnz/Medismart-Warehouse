@@ -1,0 +1,15 @@
+{
+  "name": "medismart-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Medismart own server: login, document store (Postgres), rules and live link for the shop and warehouse apps",
+  "main": "index.js",
+  "scripts": { "start": "node index.js", "seed": "node seed-admin.js" },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "express": "^4.19.2",
+    "jsonwebtoken": "^9.0.2",
+    "pg": "^8.12.0",
+    "ws": "^8.18.0"
+  }
+}
