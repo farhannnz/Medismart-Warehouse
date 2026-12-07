@@ -32,7 +32,7 @@ PD.peopleView = function (el) {
       { k: 'rights', label: 'Access', raw: function (r) { return r.role === 'Admin' ? 'Everything' : PD.RIGHTS.filter(function (x) { return r.rights && r.rights[x[0]]; }).map(function (x) { return x[1]; }).join(', '); }, fmt: function (v, r) { return '<small class="mut">' + esc(r.role === 'Admin' ? 'Everything' : PD.RIGHTS.filter(function (x) { return r.rights && r.rights[x[0]]; }).map(function (x) { return x[1]; }).join(', ')) + '</small>'; } },
       { k: 'allowPurchase', label: 'Own purchase', fmt: function (v) { return v ? '<span class="badge ok">allowed</span>' : '<small class="mut">off</small>'; } },
       { k: 'active', label: 'Status', fmt: function (v) { return v === false ? '<span class="badge bad">switched off</span>' : '<span class="badge ok">active</span>'; } }],
-      rows: rows, note: 'Each person signs in with their own username + password on any computer or phone. Forgot a password? Switch that login off and make a new one (or they change it themselves from File → Change My Password).' }; },
+      rows: rows, note: 'Each person signs in with their own username + password on any computer or phone. Forgot a password? Open the login and type a new password (or they change it themselves from File → Change My Password).' }; },
       drill: admin ? function (r) { edit(r); } : null });
     PD.$('#r-act', el).insertAdjacentHTML('afterbegin', (admin ? '<button class="btn p sm" id="nu">' + PD.icon('plus') + 'Add staff login</button>' : '') + '<button class="btn sm" id="cp">' + PD.icon('lock') + 'Change my password</button>');
     if ($('#nu', el)) $('#nu', el).onclick = function () { edit(null); };
@@ -40,7 +40,7 @@ PD.peopleView = function (el) {
     function rightsBox(cur) { return '<h4 style="margin:16px 0 8px">What can this person open?</h4><div class="form c3" id="rg">' + PD.RIGHTS.map(function (r) { return '<label class="chk"><input type="checkbox" data-rt="' + r[0] + '"' + (cur.rights && cur.rights[r[0]] ? ' checked' : '') + '> ' + esc(r[1]) + '</label>'; }).join('') + '</div>'; }
     function edit(u) {
       var isNew = !u, isAdm = u && u.role === 'Admin';
-      var f = [{ k: 'name', label: 'Full name', req: true }].concat(isNew ? [{ k: 'username', label: 'Username (small letters, no spaces)', req: true }, { k: 'pass', label: 'Password (6+ characters)', type: 'password', req: true }] : [{ k: 'username', label: 'Username', readonly: true }]).concat(isAdm ? [] : [{ k: 'active', label: 'Login switched on', type: 'checkbox' }]);
+      var f = [{ k: 'name', label: 'Full name', req: true }].concat(isNew ? [{ k: 'username', label: 'Username (small letters, no spaces)', req: true }, { k: 'pass', label: 'Password (6+ characters)', type: 'password', req: true }] : [{ k: 'username', label: 'Username', readonly: true }, { k: 'newpass', label: 'New password (leave empty to keep the old one)', type: 'password' }]).concat(isAdm ? [] : [{ k: 'active', label: 'Login switched on', type: 'checkbox' }]);
       var cur = u || { role: 'Staff', active: true, rights: { dashboard: true, billing: true, salesret: true, explore: true } };
       PD.modal({ title: isNew ? 'Add staff login' : 'Edit ' + u.name, size: 'lg', body: PD.formHTML(f, Object.assign({}, cur, { pass: '' })) + (isAdm ? '<p class="hint">Admins can open everything. Only the warehouse admin can change an admin login.</p>' : rightsBox(cur)), foot: [{ label: 'Cancel' }, { label: isNew ? 'Create login' : 'Save', cls: 'p', keep: true, fn: function (api, btn) {
         try {
@@ -48,7 +48,7 @@ PD.peopleView = function (el) {
           if (u && u.id === me.id && v.active === false) throw new Error('You cannot switch off your own login');
           busy(btn, true);
           var job = isNew ? C.createUser({ username: v.username, password: v.pass, name: v.name, app: APP, role: 'Staff', shopId: C.shopId, rights: rights })
-            : C.updateUser(u.id, isAdm ? { name: v.name } : { name: v.name, rights: rights, active: v.active !== false });
+            : C.updateUser(u.id, isAdm ? { name: v.name } : { name: v.name, rights: rights, active: v.active !== false }).then(function () { return v.newpass ? C.resetPassword(u.id, v.newpass) : null; });
           job.then(function () { PD.log(isNew ? 'Login created' : 'Login changed', isNew ? v.username : u.username); PD.toast(isNew ? 'Login created: ' + String(v.username).toLowerCase() : 'Saved', 'ok'); api.close(); PD.peopleView(el); }, function (e) { busy(btn, false); PD.err(e); });
         } catch (e) { PD.err(e); }
         return false;
@@ -92,8 +92,8 @@ PD.views.wshops = { render: function (host) {
       var mine = users.filter(function (u) { return u.shopId === s.id; });
       var f = [{ k: 'name', label: 'Shop name', req: true }, { k: 'code', label: 'Code' }, { k: 'address', label: 'Address / area' }, { k: 'active', label: 'Shop switched on (off = nobody of this shop can sign in)', type: 'checkbox', full: true }, { k: 'allowPurchase', label: 'Allow this shop its own purchases from outside suppliers (each one still needs your authorization)', type: 'checkbox', full: true }];
       var m = PD.modal({ title: s.name, size: 'lg', body: PD.formHTML(f, s) + '<h4 style="margin:16px 0 8px">Logins of this shop</h4><table class="t"><thead><tr><th>Name</th><th>Username</th><th>Role</th><th>Status</th><th></th></tr></thead><tbody>' +
-        (mine.map(function (u) { return '<tr><td>' + esc(u.name) + '</td><td>' + esc(u.username) + '</td><td>' + esc(u.role) + '</td><td>' + (u.active === false ? '<span class="badge bad">off</span>' : '<span class="badge ok">on</span>') + '</td><td class="r"><button class="btn sm" data-tg="' + u.id + '">' + (u.active === false ? 'Switch on' : 'Switch off') + '</button></td></tr>'; }).join('') || '<tr><td colspan="5" class="mut">No logins</td></tr>') +
-        '</tbody></table><div class="row" style="margin-top:8px"><button class="btn sm" id="na">' + PD.icon('plus') + 'Add another admin login</button></div><p class="hint">Forgot password? Switch that login off and add a new one.</p>',
+        (mine.map(function (u) { return '<tr><td>' + esc(u.name) + '</td><td>' + esc(u.username) + '</td><td>' + esc(u.role) + '</td><td>' + (u.active === false ? '<span class="badge bad">off</span>' : '<span class="badge ok">on</span>') + '</td><td class="r"><button class="btn sm" data-tg="' + u.id + '">' + (u.active === false ? 'Switch on' : 'Switch off') + '</button> <button class="btn sm" data-rp="' + u.id + '">Reset password</button></td></tr>'; }).join('') || '<tr><td colspan="5" class="mut">No logins</td></tr>') +
+        '</tbody></table><div class="row" style="margin-top:8px"><button class="btn sm" id="na">' + PD.icon('plus') + 'Add another admin login</button></div><p class="hint">Forgot a password? Press Reset password and type a new one.</p>',
         foot: [{ label: 'Close' }, { label: 'Save shop', cls: 'p', keep: true, fn: function (api, btn) {
           try { var v = PD.readForm(api.body, f); busy(btn, true);
             C.updateShop(s.id, { name: v.name, code: v.code, address: v.address, active: !!v.active, allowPurchase: !!v.allowPurchase }).then(function () { PD.log('Shop changed', v.name); PD.toast('Saved', 'ok'); api.close(); PD.views.wshops.render(host); }, function (e) { busy(btn, false); PD.err(e); });
@@ -103,6 +103,13 @@ PD.views.wshops = { render: function (host) {
       PD.on(m.body, 'click', '[data-tg]', function (e, t) {
         var u = mine.find(function (x) { return x.id === t.dataset.tg; }); busy(t, true);
         C.updateUser(u.id, { active: u.active === false }).then(function () { u.active = u.active === false; PD.log('Login ' + (u.active ? 'switched on' : 'switched off'), u.username); m.close(); open(s); }, function (er) { busy(t, false); PD.err(er); });
+      });
+      PD.on(m.body, 'click', '[data-rp]', function (e, t) {
+        var u = mine.find(function (x) { return x.id === t.dataset.rp; });
+        PD.prompt('New password for ' + u.username, 'Type the new password (6+ characters)').then(function (pw) {
+          if (!pw) return; busy(t, true);
+          C.resetPassword(u.id, pw).then(function () { busy(t, false); PD.log('Password reset', u.username); PD.toast('New password set for ' + u.username, 'ok'); }, function (er) { busy(t, false); PD.err(er); });
+        });
       });
       $('#na', m.body).onclick = function () {
         var g = [{ k: 'name', label: 'Full name', req: true }, { k: 'username', label: 'Username', req: true }, { k: 'pass', label: 'Password (6+ characters)', type: 'password', req: true }];

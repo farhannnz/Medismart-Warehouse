@@ -388,6 +388,12 @@ C.createUser = function (o) {
     return a2.signOut().then(function () { return db.collection('users').doc(uid).set(prof); }).then(function () { prof.id = uid; return prof; });
   }).then(function (p) { app2.delete().catch(function () {}); return p; }, function (e) { app2.delete().catch(function () {}); throw new Error(niceAuth(e)); });
 };
+/* an admin sets a new password for someone (only on the own-server backend) */
+C.resetPassword = function (uid, pw) {
+  if (String(pw).length < 6) return Promise.reject(new Error('Use at least 6 characters'));
+  if (!auth.resetUserPassword) return Promise.reject(new Error('Password reset needs the new server. Switch this login off and make a new one.'));
+  return auth.resetUserPassword(uid, pw).catch(function (e) { throw new Error(niceAuth(e)); });
+};
 C.updateUser = function (uid, patch) { return db.collection('users').doc(uid).update(patch).catch(function (e) { throw new Error(niceAuth(e)); }); };
 C.changePassword = function (oldP, newP) {
   if (String(newP).length < 6) return Promise.reject(new Error('Use at least 6 characters'));

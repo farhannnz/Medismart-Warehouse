@@ -62,6 +62,7 @@ Auth.prototype.createUserWithEmailAndPassword = function (email, pw) {
   /* the signed-in admin's token authorises making a login for somebody else */
   return http('/auth/signup', { email: email, password: pw }, main && main.token).then(function (r) { self._set(r); return { user: self.currentUser }; });
 };
+Auth.prototype.resetUserPassword = function (uid, pw) { return http('/auth/reset', { uid: uid, password: pw }, this.token); };
 Auth.prototype.signOut = function () { this._set(null); return Promise.resolve(); };
 Auth.prototype.setPersistence = function () { return Promise.resolve(); };
 

@@ -42,8 +42,7 @@ systemctl stop medismart
 sudo -u postgres pg_restore --clean --if-exists -d medismart /var/backups/medismart/medismart-YYYY-MM-DD.dump
 systemctl start medismart
 ```
-Also copy `/var/backups/medismart` off the server now and then (the server's own disk is the only place they live):
-`scp -i ~/.ssh/argoya_vps root@200.141.9.9:/var/backups/medismart/*.dump .`
+Also copy the backups off the server (the server's own disk is the only place they live): run `server/pull-backups.ps1` on the laptop; it saves them to `Documents\ArogyaBharti-Backups`.
 
 ## Use your own domain later
 1. Add A records `shop.yourdomain.com` and `warehouse.yourdomain.com` -> 200.141.9.9.
@@ -54,6 +53,6 @@ Logins stay the same (they are stored in the database, not tied to the host name
 
 ## Known limits (honest list)
 - Data is stored as JSON documents (as it was in Firestore), not as separate SQL tables for bills and strips. Fine for a few shops and years of bills; very large volumes need the table redesign discussed earlier.
-- An admin can set someone's password through the server (`POST /api/auth/reset`), but the apps do not have a screen for it yet: the admin switches the login off and makes a new one, or calls the API.
+- Password reset: People/Logins screen -> open a login -> *New password*; in the warehouse Shops screen each shop login has a *Reset password* button. (Warehouse admin: anyone; shop admin: staff of the own shop.)
 - Offline mode, the local copy and the merge logic are the apps' own (unchanged) code.
 - The old Firebase system (project `medical-98864`) is untouched and keeps its own data.
